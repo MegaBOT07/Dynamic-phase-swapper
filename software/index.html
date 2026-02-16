@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contactor based Multi Phase Switch for RE</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Contactor based Multi Phase Switch for Solar Power</h1>
+            <div class="system-status">
+                <span id="system-status">System Initializing...</span>
+                <div class="timestamp" id="timestamp"></div>
+            </div>
+        </header>
+
+        <!-- Sidebar Toggle -->
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <span class="hamburger"></span>
+            <span class="hamburger"></span>
+            <span class="hamburger"></span>
+        </button>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Data Matrix (3x3 Grid) -->
+            <section class="data-matrix">
+                <h2>Phase Monitoring</h2>
+                <div class="grid-container">
+                    <!-- Header Row -->
+                    <div class="grid-header"></div>
+                    <div class="grid-header">Voltage (V)</div>
+                    <div class="grid-header">Current (A)</div>
+                    <div class="grid-header">Power (W)</div>
+                    
+                    <!-- Phase R Row -->
+                    <div class="grid-phase phase-r">Phase R</div>
+                    <div class="grid-cell phase-r" id="voltage-r">0.00 V</div>
+                    <div class="grid-cell phase-r" id="current-r">0.00 A</div>
+                    <div class="grid-cell phase-r" id="power-r">0.00 W</div>
+                    
+                    <!-- Phase Y Row -->
+                    <div class="grid-phase phase-y">Phase Y</div>
+                    <div class="grid-cell phase-y" id="voltage-y">0.00 V</div>
+                    <div class="grid-cell phase-y" id="current-y">0.00 A</div>
+                    <div class="grid-cell phase-y" id="power-y">0.00 W</div>
+                    
+                    <!-- Phase B Row -->
+                    <div class="grid-phase phase-b">Phase B</div>
+                    <div class="grid-cell phase-b" id="voltage-b">0.00 V</div>
+                    <div class="grid-cell phase-b" id="current-b">0.00 A</div>
+                    <div class="grid-cell phase-b" id="power-b">0.00 W</div>
+                </div>
+            </section>
+
+            <!-- Status Indicators -->
+            <section class="status-indicators">
+                <h2>Phase Connection Status</h2>
+                <div class="indicators-container">
+                    <div class="indicator" id="indicator-r">
+                        <div class="led phase-r" id="led-r"></div>
+                        <span class="label">Phase R</span>
+                    </div>
+                    <div class="indicator" id="indicator-y">
+                        <div class="led phase-y" id="led-y"></div>
+                        <span class="label">Phase Y</span>
+                    </div>
+                    <div class="indicator" id="indicator-b">
+                        <div class="led phase-b" id="led-b"></div>
+                        <span class="label">Phase B</span>
+                    </div>
+                </div>
+                <div class="connection-info">
+                    <span>Currently Connected: </span>
+                    <span id="current-phase">None</span>
+                </div>
+            </section>
+
+            <!-- System Notice Board -->
+            <section class="notice-board">
+                <h2>System Log</h2>
+                <div class="log-container" id="log-container">
+                    <div class="log-entry">System starting up...</div>
+                </div>
+                <button class="clear-log" onclick="clearLog()">Clear Log</button>
+            </section>
+        </main>
+
+        <!-- Control Panel -->
+        <aside class="control-panel" id="control-panel">
+            <h2>Configuration</h2>
+            <div class="config-group">
+                <label for="boot-time">Boot Time (seconds):</label>
+                <input type="number" id="boot-time" value="5" min="1" max="300" step="1">
+                <small class="input-help">Will be converted to milliseconds automatically</small>
+            </div>
+            <div class="config-group">
+                <label for="switch-delay">Switch Delay (seconds):</label>
+                <input type="number" id="switch-delay" value="5" min="1" max="300" step="1">
+                <small class="input-help">Will be converted to milliseconds automatically</small>
+            </div>
+            <div class="config-group">
+                <label for="hysteresis">Hysteresis Threshold (W):</label>
+                <input type="number" id="hysteresis" value="20" min="1" max="1000" step="0.1">
+            </div>
+            <div class="control-buttons">
+                <button onclick="startSystem()">Start System</button>
+                <button onclick="resetSystem()">Reset System</button>
+                <button onclick="emergencyStop()">Emergency Stop</button>
+            </div>
+            
+            <!-- Test Data Input -->
+            <div class="test-section">
+                <h3>Test Data Input</h3>
+                <textarea id="test-data" placeholder='Enter JSON data: {"timestamp":123, "phases":{"R":{...},"Y":{...},"B":{...}}}' rows="3"></textarea>
+                <button onclick="sendTestData()">Send Test Data</button>
+                <button onclick="testESP32Format()">Test ESP32 Format</button>
+                <button onclick="simulateData()">Start Simulation</button>
+                <button onclick="stopSimulation()">Stop Simulation</button>
+            </div>
+            
+            <!-- ESP32 Integration -->
+            <div class="esp-section">
+                <h3>WebSocket Integration</h3>
+                <div class="config-group">
+                    <label for="ws-url">WebSocket URL:</label>
+                    <input type="text" id="ws-url" value="ws://192.168.1.80:5000">
+                </div>
+                <div class="esp-status">
+                    <span class="status-indicator" id="esp-status">Disconnected</span>
+                    <button onclick="connectWebSocket()">Connect WebSocket</button>
+                </div>
+                <div class="esp-info">
+                    <small>Connect to your ESP32 WebSocket server</small>
+                    <button class="help-button" onclick="showWebSocketHelp()">Need Help?</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- System Information Modal -->
+    <div id="info-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>System Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Current State:</strong>
+                    <span id="current-state">BOOT</span>
+                </div>
+                <div class="info-item">
+                    <strong>Uptime:</strong>
+                    <span id="uptime">00:00:00</span>
+                </div>
+                <div class="info-item">
+                    <strong>Total Switches:</strong>
+                    <span id="switch-count">0</span>
+                </div>
+                <div class="info-item">
+                    <strong>Last Switch:</strong>
+                    <span id="last-switch">Never</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
