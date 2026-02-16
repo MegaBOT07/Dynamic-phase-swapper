@@ -39,6 +39,7 @@ async def broadcast(message: str, sender: WebSocketServerProtocol) -> None:
 
 
 async def handler(ws: WebSocketServerProtocol) -> None:
+    global LATEST_PAYLOAD
     CLIENTS[ws] = "client"
     logging.info("Client connected: %s", ws.remote_address)
 
@@ -58,7 +59,6 @@ async def handler(ws: WebSocketServerProtocol) -> None:
                 continue
 
             if is_phase_data(payload):
-                global LATEST_PAYLOAD
                 LATEST_PAYLOAD = payload
                 logging.info("Received phase data")
                 await broadcast(json.dumps(payload), ws)

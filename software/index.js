@@ -21,7 +21,7 @@ class MCBSystem {
             HYSTERESIS_THRESHOLD_W: 10, // 10W hysteresis threshold
             VOLTAGE_MIN_V: 218,         // Minimum allowed voltage (inclusive)
             VOLTAGE_MAX_V: 250,         // Maximum allowed voltage (inclusive)
-            WS_URL: 'ws://192.168.1.80:5000',
+            WS_URL: 'ws://127.0.0.1:5000',
             // SWITCH_MODE: controls how target phase is selected
             // Options: 'HIGHEST_POWER_THEN_LOWEST_VOLTAGE', 'HIGHEST_POWER', 'LOWEST_VOLTAGE'
             SWITCH_MODE: 'HIGHEST_POWER_THEN_LOWEST_VOLTAGE'

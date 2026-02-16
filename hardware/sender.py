@@ -12,7 +12,7 @@ WIFI_SSID = "YOUR_SSID"
 WIFI_PASSWORD = "YOUR_PASSWORD"
 
 # WebSocket endpoint (ws://host:port/path)
-WS_URL = "ws://192.168.1.80:5000"
+WS_URL = "ws://127.0.0.1:5000"
 
 # Send interval in milliseconds
 SEND_INTERVAL_MS = 2000
